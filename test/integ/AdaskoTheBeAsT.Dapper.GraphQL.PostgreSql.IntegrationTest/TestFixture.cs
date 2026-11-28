@@ -68,11 +68,7 @@ public sealed class TestFixture
         return JToken.DeepEquals(JObject.Parse(expectedJson), JObject.Parse(actualJson));
     }
 
-#if NET8_0_OR_GREATER
     public async ValueTask InitializeAsync()
-#else
-    public async Task InitializeAsync()
-#endif
     {
         _postgreSqlContainer
             = new PostgreSqlBuilder("postgres:18.1")
@@ -82,11 +78,7 @@ public sealed class TestFixture
                 .WithPortBinding(5432, assignRandomHostPort: true)
                 .Build();
 
-#if NET8_0_OR_GREATER
-        await _postgreSqlContainer!.StartAsync(Xunit.TestContext.Current.CancellationToken);
-#else
-        await _postgreSqlContainer!.StartAsync();
-#endif
+        await _postgreSqlContainer.StartAsync(TestContext.Current.CancellationToken);
 
         _documentExecuter = new DocumentExecuter();
         var serviceCollection = new ServiceCollection();
@@ -99,11 +91,7 @@ public sealed class TestFixture
         Schema = ServiceProvider.GetRequiredService<PersonSchema>();
     }
 
-#if NET8_0_OR_GREATER
     public async ValueTask DisposeAsync()
-#else
-    public async Task DisposeAsync()
-#endif
     {
         if (!IsDisposing)
         {

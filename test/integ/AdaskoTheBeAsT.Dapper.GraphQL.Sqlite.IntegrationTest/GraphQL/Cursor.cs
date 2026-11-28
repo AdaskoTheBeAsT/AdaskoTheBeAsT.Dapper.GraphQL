@@ -10,7 +10,7 @@ public static class Cursor
 {
     public static T? FromCursor<T>(string? cursor)
     {
-        if (string.IsNullOrEmpty(cursor))
+        if (cursor is null or { Length: 0 })
         {
             return default;
         }
@@ -18,7 +18,7 @@ public static class Cursor
         string decodedValue;
         try
         {
-            decodedValue = Base64Decode(cursor!);
+            decodedValue = Base64Decode(cursor);
         }
         catch (FormatException)
         {

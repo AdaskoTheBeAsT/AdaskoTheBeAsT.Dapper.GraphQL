@@ -73,11 +73,7 @@ public sealed class TestFixture
         return true;
     }
 
-#if NET8_0_OR_GREATER
     public async ValueTask InitializeAsync()
-#else
-    public async Task InitializeAsync()
-#endif
     {
         _mySqlContainer
             = new MySqlBuilder("mysql:8.4")
@@ -87,11 +83,7 @@ public sealed class TestFixture
                 .WithCommand("--lower-case-table-names=1")
                 .Build();
 
-#if NET8_0_OR_GREATER
-        await _mySqlContainer!.StartAsync(Xunit.TestContext.Current.CancellationToken);
-#else
-        await _mySqlContainer!.StartAsync();
-#endif
+        await _mySqlContainer.StartAsync(TestContext.Current.CancellationToken);
 
 #if NET6_0_OR_GREATER
         SqlMapper.AddTypeHandler(new DateOnlyTypeHandler());
@@ -108,11 +100,7 @@ public sealed class TestFixture
         Schema = ServiceProvider.GetRequiredService<PersonSchema>();
     }
 
-#if NET8_0_OR_GREATER
     public async ValueTask DisposeAsync()
-#else
-    public async Task DisposeAsync()
-#endif
     {
         if (!IsDisposing)
         {

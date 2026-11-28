@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Threading;
@@ -124,22 +123,25 @@ public class PersonQuery :
         _personRepository.Context = context;
 
         var first = context.First;
+        var cancellationToken = context.CancellationToken;
 #if NET6_0_OR_GREATER
         var afterCursor = Cursor.FromCursor<DateOnly?>(context.After);
-#else
-            var afterCursor = Cursor.FromCursor<DateTime?>(context.After);
-#endif
         var last = context.Last;
-#if NET6_0_OR_GREATER
         var beforeCursor = Cursor.FromCursor<DateOnly?>(context.Before);
-#else
-            var beforeCursor = Cursor.FromCursor<DateTime?>(context.Before);
-#endif
-        var cancellationToken = context.CancellationToken;
 
-        var getPersonTask = GetPeopleAsync(first, afterCursor, last, beforeCursor, cancellationToken);
+        var getPersonTask = first.HasValue
+            ? _personRepository.GetPeopleAsync(first, afterCursor, cancellationToken)
+            : _personRepository.GetPeopleReversedAsync(last, beforeCursor, cancellationToken);
+        var getHasPreviousPageTask = last.HasValue
+            ? _personRepository.GetHasPreviousPageAsync(last, beforeCursor, cancellationToken)
+            : Task.FromResult(false);
+#else
+        var afterCursor = Cursor.FromCursor<DateTime?>(context.After);
+        var getPersonTask = _personRepository.GetPeopleAsync(first, afterCursor, cancellationToken);
+        var getHasPreviousPageTask = Task.FromResult(false);
+#endif
+
         var getHasNextPageTask = GetHasNextPageAsync(first, afterCursor, cancellationToken);
-        var getHasPreviousPageTask = GetHasPreviousPageAsync(last, beforeCursor, cancellationToken);
         var totalCountTask = _personRepository.GetTotalCountAsync(cancellationToken);
 
         await Task.WhenAll(getPersonTask, getHasNextPageTask, getHasPreviousPageTask, totalCountTask);
@@ -179,60 +181,10 @@ public class PersonQuery :
 #if NET6_0_OR_GREATER
         DateOnly? afterCursor,
 #else
-            DateTime? afterCursor,
+        DateTime? afterCursor,
 #endif
         CancellationToken cancellationToken)
     {
         return first.HasValue && await _personRepository.GetHasNextPageAsync(first, afterCursor, cancellationToken);
-    }
-
-#pragma warning disable AsyncFixer01 // Unnecessary async/await usage
-#pragma warning disable S1172 // Unused method parameters should be removed
-#pragma warning disable S2325 // Methods and properties that don't access instance data should be static
-    private async Task<bool> GetHasPreviousPageAsync(
-        int? last,
-#if NET6_0_OR_GREATER
-        DateOnly? beforeCursor,
-#else
-            DateTime? beforeCursor,
-#endif
-        CancellationToken cancellationToken)
-    {
-#if NET6_0_OR_GREATER
-        return last.HasValue && await _personRepository.GetHasPreviousPageAsync(last, beforeCursor, cancellationToken);
-#endif
-#if NET462_OR_GREATER
-            return await Task.Run(() => false).ConfigureAwait(false);
-#endif
-    }
-#pragma warning restore S2325 // Methods and properties that don't access instance data should be static
-#pragma warning restore S1172 // Unused method parameters should be removed
-#pragma warning restore AsyncFixer01 // Unnecessary async/await usage
-
-#pragma warning disable S1172 // Unused method parameters should be removed
-    private Task<IList<Person>> GetPeopleAsync(
-        int? first,
-#if NET6_0_OR_GREATER
-        DateOnly? afterCursor,
-#else
-           DateTime? afterCursor,
-#endif
-        int? last,
-#if NET6_0_OR_GREATER
-        DateOnly? beforeCursor,
-#else
-           DateTime? beforeCursor,
-#endif
-        CancellationToken cancellationToken)
-#pragma warning restore S1172 // Unused method parameters should be removed
-    {
-#if NET6_0_OR_GREATER
-        return first.HasValue ? _personRepository.GetPeopleAsync(first, afterCursor, cancellationToken) :
-            _personRepository.GetPeopleReversedAsync(last, beforeCursor, cancellationToken);
-#endif
-
-#if NET462_OR_GREATER
-            return _personRepository.GetPeopleAsync(first, afterCursor, cancellationToken);
-#endif
     }
 }

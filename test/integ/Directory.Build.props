@@ -7,12 +7,13 @@
   <ItemGroup>
     <PackageReference Include="Reqnroll" Version="3.3.4" />
     <PackageReference Include="Reqnroll.Tools.MsBuild.Generation" Version="3.3.4" />
-  </ItemGroup>
-  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0' OR '$(TargetFramework)' == 'net9.0' OR '$(TargetFramework)' == 'net8.0'">
     <PackageReference Include="Reqnroll.xunit.v3" Version="3.3.4" />
   </ItemGroup>
-  <ItemGroup Condition="'$(TargetFramework)' == 'net462' OR '$(TargetFramework)' == 'net47' OR '$(TargetFramework)' == 'net471' OR '$(TargetFramework)' == 'net472' OR '$(TargetFramework)' == 'net48' OR '$(TargetFramework)' == 'net481'">
-    <PackageReference Include="Reqnroll.xUnit" Version="3.3.4" />
-  </ItemGroup>
 
+  <!-- Keep each class's database isolated without starting all of a provider's containers at once. -->
+  <ItemGroup Condition="!Exists('$(MSBuildProjectDirectory)/xunit.runner.json')">
+    <None Include="$(MSBuildThisFileDirectory)xunit.runner.json"
+          Link="xunit.runner.json"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

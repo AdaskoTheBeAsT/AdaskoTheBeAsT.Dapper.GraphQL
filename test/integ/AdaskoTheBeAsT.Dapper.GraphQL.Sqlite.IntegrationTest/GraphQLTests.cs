@@ -430,4 +430,33 @@ query {
 
         TestFixture.JsonEquals(expectedJson, json).Should().BeTrue();
     }
+
+#if NET6_0_OR_GREATER
+    [Fact(DisplayName = "People connection returns the last matching edge before a cursor")]
+    public async Task PeopleConnectionBeforeCursorAsync()
+    {
+        const string query = """
+            {
+              personConnection(last: 1, before: "MjAxOS0wMS0wMw==") {
+                edges { node { id } cursor }
+                pageInfo { hasNextPage hasPreviousPage }
+              }
+            }
+            """;
+        const string expectedJson = """
+            {
+              "data": {
+                "personConnection": {
+                  "edges": [{ "node": { "id": 2 }, "cursor": "MjAxOS0wMS0wMg==" }],
+                  "pageInfo": { "hasNextPage": false, "hasPreviousPage": true }
+                }
+              }
+            }
+            """;
+
+        var json = await _fixture.QueryGraphQlAsync(query);
+
+        TestFixture.JsonEquals(expectedJson, json).Should().BeTrue();
+    }
+#endif
 }

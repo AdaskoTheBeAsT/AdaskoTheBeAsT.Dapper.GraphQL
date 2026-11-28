@@ -34,7 +34,7 @@ public class Person
     // .NET 6+ uses DateOnly for DATE columns
     public DateOnly CreateDate { get; set; }
 #else
-        // .NET Framework uses DateTime for DATE columns
-        public DateTime CreateDate { get; set; }
+    // .NET Framework uses DateTime for DATE columns
+    public DateTime CreateDate { get; set; }
 #endif
 }

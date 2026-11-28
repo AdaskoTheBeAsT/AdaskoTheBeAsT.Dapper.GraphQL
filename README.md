@@ -51,7 +51,7 @@ nested object graph back into your POCOs. 🎯
   (parameter prefix etc.) into your container.
 - ⚡ **Performance first.** Built on Dapper's lightning-fast micro-ORM —
   zero reflection at hot path, minimal allocations.
-- 📦 **Multi-target.** `net8.0`, `net9.0`, `net10.0`, `net472`, `net48`,
+- 📦 **Multi-target.** `net11.0`, `net10.0`, `net472`, `net48`,
   `net481`.
 
 ---
@@ -311,7 +311,7 @@ The PostgreSQL test fixture wires up GraphQL.NET v8 `ConnectionType<>` and
 ## 📅 `DateOnly` / `TimeOnly` per vendor
 
 The library targets `net472`/`net48`/`net481` (where `DateOnly` does **not**
-exist) and `net8.0`/`net9.0`/`net10.0` (where it does). Use conditional
+exist) and `net10.0`/`net11.0` (where it does). Use conditional
 compilation in your entities:
 
 ```csharp
@@ -385,7 +385,9 @@ If you only used the vendor-agnostic surface (`SqlBuilder`,
 
 ### Prerequisites
 
-- 🟣 [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- 🟣 [.NET 11 SDK](https://dotnet.microsoft.com/download)
+- Windows to run the .NET Framework test targets. On other platforms, select a
+  modern target with `--framework net11.0` or `--framework net10.0`.
 - 🐳 Docker — required by the integration test suites; each fixture spins up
   its own container via [Testcontainers](https://dotnet.testcontainers.org/)
   for PostgreSQL / SQL Server / MySQL / Oracle. SQLite uses an in-memory
@@ -402,7 +404,7 @@ dotnet test   -c Release
 ### Run a single integration suite
 
 ```bash
-dotnet test test/integ/AdaskoTheBeAsT.Dapper.GraphQL.PostgreSql.IntegrationTest
+dotnet test --project test/integ/AdaskoTheBeAsT.Dapper.GraphQL.PostgreSql.IntegrationTest
 ```
 
 ---

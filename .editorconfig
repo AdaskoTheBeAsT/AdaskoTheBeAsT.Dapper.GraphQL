@@ -18,3 +18,8 @@ indent_size = 2
 [*.{cs,csx,vb,vbx}]
 indent_size = 4
 insert_final_newline = true
+
+# Use CA1822 rather than the deprecated Meziantou rule in these resolvers.
+[test/integ/**/GraphQL/PersonQuery.cs]
+dotnet_diagnostic.MA0038.severity = none
+dotnet_diagnostic.CA1822.severity = warning

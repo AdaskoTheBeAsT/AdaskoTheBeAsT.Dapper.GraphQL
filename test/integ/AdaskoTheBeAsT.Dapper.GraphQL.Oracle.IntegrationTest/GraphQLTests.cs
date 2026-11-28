@@ -396,8 +396,8 @@ query {
   }
 }";
 #else
-            // Cursor encodes DateTime as yyyy-MM-dd HH:mm:ss via InvariantCulture
-            var expectedJson = @"
+        // Cursor encodes DateTime as yyyy-MM-dd HH:mm:ss via InvariantCulture
+        const string expectedJson = @"
 {
   'data': {
     'personConnection': {
@@ -411,7 +411,7 @@ query {
         },
         {
           'node': {
-            'firstName': 'Doug',
+            'firstName': 'Douglas',
             'lastName': 'Day'
           },
           'cursor': 'MjAxOS0wMS0wMiAwMDowMDowMA=='

@@ -10,7 +10,7 @@ public static class Cursor
 {
     public static T? FromCursor<T>(string? cursor)
     {
-        if (string.IsNullOrEmpty(cursor))
+        if (cursor is null or { Length: 0 })
         {
             return default;
         }
@@ -18,7 +18,7 @@ public static class Cursor
         string decodedValue;
         try
         {
-            decodedValue = Base64Decode(cursor!);
+            decodedValue = Base64Decode(cursor);
         }
         catch (FormatException)
         {
@@ -97,7 +97,7 @@ public static class Cursor
         var text = value switch
         {
 #if NET6_0_OR_GREATER
-                DateOnly d => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            DateOnly d => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
 #endif
             DateTime dt => dt.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
             IFormattable f => f.ToString(format: null, formatProvider: CultureInfo.InvariantCulture),

@@ -64,32 +64,12 @@ public static class ParameterHelper
     {
         var typeInfo = GetTypeInfo(property.PropertyType);
 
-        if (IsPrimitiveOrValueTypeOrString(property.PropertyType, typeInfo))
+        if (typeInfo.IsValueType || property.PropertyType == typeof(string))
         {
             return true;
         }
 
         return !IsExcludedEnumerableType(property.PropertyType);
-    }
-
-    private static bool IsPrimitiveOrValueTypeOrString(Type propertyType, TypeInfo typeInfo)
-    {
-#if NET8_0_OR_GREATER
-        // Explicitly permit primitive, value types, and strings
-        if (typeInfo.IsPrimitive || typeInfo.IsValueType || propertyType == typeof(string))
-        {
-            return true;
-        }
-#endif
-#if NET472_OR_GREATER
-        // Explicitly permit primitive, value, serializable types, and strings
-        if (typeInfo.IsSerializable || typeInfo.IsPrimitive || typeInfo.IsValueType || propertyType == typeof(string))
-        {
-            return true;
-        }
-#endif
-
-        return false;
     }
 
     private static bool IsExcludedEnumerableType(Type propertyType)
