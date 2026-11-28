@@ -53,7 +53,7 @@ public class PersonRepository : IPersonRepository
 #if NET6_0_OR_GREATER
         DateOnly? createdAfter,
 #else
-            DateTime? createdAfter,
+        DateTime? createdAfter,
 #endif
         CancellationToken cancellationToken)
     {
@@ -84,7 +84,7 @@ public class PersonRepository : IPersonRepository
 #if NET6_0_OR_GREATER
         DateOnly? createdBefore,
 #else
-            DateTime? createdBefore,
+        DateTime? createdBefore,
 #endif
         CancellationToken cancellationToken)
     {
@@ -115,7 +115,7 @@ public class PersonRepository : IPersonRepository
 #if NET6_0_OR_GREATER
         DateOnly? createdAfter,
 #else
-            DateTime? createdAfter,
+        DateTime? createdAfter,
 #endif
         CancellationToken cancellationToken)
     {
@@ -144,7 +144,7 @@ public class PersonRepository : IPersonRepository
 #if NET6_0_OR_GREATER
         DateOnly? createdBefore,
 #else
-            DateTime? createdBefore,
+        DateTime? createdBefore,
 #endif
         CancellationToken cancellationToken)
     {
@@ -182,7 +182,7 @@ public class PersonRepository : IPersonRepository
         return $"{alias}.{column} {op} '{formatted}'";
     }
 #else
-        private static string BuildDateFilter(string alias, string column, string op, DateTime? value)
+    private static string BuildDateFilter(string alias, string column, string op, DateTime? value)
         {
             if (value == null)
             {

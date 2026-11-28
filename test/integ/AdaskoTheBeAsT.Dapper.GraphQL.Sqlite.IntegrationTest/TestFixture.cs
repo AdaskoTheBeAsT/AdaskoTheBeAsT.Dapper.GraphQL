@@ -54,11 +54,7 @@ public sealed class TestFixture
     public static bool JsonEquals(string expectedJson, string actualJson) =>
         JToken.DeepEquals(JObject.Parse(expectedJson), JObject.Parse(actualJson));
 
-#if NET8_0_OR_GREATER
     public ValueTask InitializeAsync()
-#else
-    public Task InitializeAsync()
-#endif
     {
         _databaseFile = Path.Combine(Path.GetTempPath(), $"dapper-graphql-test-{Guid.NewGuid():N}.db");
         ConnectionString = $"Data Source={_databaseFile}";
@@ -77,18 +73,10 @@ public sealed class TestFixture
         ServiceProvider = serviceCollection.BuildServiceProvider();
         Schema = ServiceProvider.GetRequiredService<PersonSchema>();
 
-#if NET8_0_OR_GREATER
-        return ValueTask.CompletedTask;
-#else
-        return Task.CompletedTask;
-#endif
+        return default;
     }
 
-#if NET8_0_OR_GREATER
     public ValueTask DisposeAsync()
-#else
-    public Task DisposeAsync()
-#endif
     {
         if (!IsDisposing)
         {
@@ -113,21 +101,13 @@ public sealed class TestFixture
             (ServiceProvider as IDisposable)?.Dispose();
         }
 
-#if NET8_0_OR_GREATER
-        return ValueTask.CompletedTask;
-#else
-        return Task.CompletedTask;
-#endif
+        return default;
     }
 
     public void Dispose()
     {
 #pragma warning disable VSTHRD002
-#if NET8_0_OR_GREATER
         DisposeAsync().AsTask().GetAwaiter().GetResult();
-#else
-        DisposeAsync().GetAwaiter().GetResult();
-#endif
 #pragma warning restore VSTHRD002
     }
 

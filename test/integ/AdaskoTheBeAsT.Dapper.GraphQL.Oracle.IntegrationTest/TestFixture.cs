@@ -1,15 +1,14 @@
 using System;
 using System.Data;
+using System.IO;
 using System.Linq;
-using System.Reflection;
+using System.Threading;
 using System.Threading.Tasks;
 using AdaskoTheBeAsT.Dapper.GraphQL.Oracle;
 using AdaskoTheBeAsT.Dapper.GraphQL.Oracle.IntegrationTest.GraphQL;
 using AdaskoTheBeAsT.Dapper.GraphQL.Oracle.IntegrationTest.Models;
 using AdaskoTheBeAsT.Dapper.GraphQL.Oracle.IntegrationTest.QueryBuilders;
 using AdaskoTheBeAsT.Dapper.GraphQL.Oracle.IntegrationTest.Repositories;
-using DbUp;
-using DbUp.Oracle;
 using GraphQL;
 using GraphQL.Execution;
 using GraphQL.NewtonsoftJson;
@@ -55,21 +54,13 @@ public sealed class TestFixture
     public static bool JsonEquals(string expectedJson, string actualJson) =>
         JToken.DeepEquals(JObject.Parse(expectedJson), JObject.Parse(actualJson));
 
-#if NET8_0_OR_GREATER
     public async ValueTask InitializeAsync()
-#else
-        public async Task InitializeAsync()
-#endif
     {
         _oracleContainer
             = new OracleBuilder("gvenzl/oracle-free:23-slim-faststart")
                 .Build();
 
-#if NET8_0_OR_GREATER
-        await _oracleContainer!.StartAsync(Xunit.TestContext.Current.CancellationToken);
-#else
-        await _oracleContainer!.StartAsync();
-#endif
+        await _oracleContainer.StartAsync(TestContext.Current.CancellationToken);
 
 #if NET6_0_OR_GREATER
         global::Dapper.SqlMapper.AddTypeHandler(new DateOnlyTypeHandler());
@@ -78,7 +69,7 @@ public sealed class TestFixture
         _documentExecuter = new DocumentExecuter();
         var serviceCollection = new ServiceCollection();
 
-        SetupDatabaseConnection();
+        await SetupDatabaseConnectionAsync(TestContext.Current.CancellationToken);
         SetupDapperGraphQl(serviceCollection);
 
         (ServiceProvider as IDisposable)?.Dispose();
@@ -86,11 +77,7 @@ public sealed class TestFixture
         Schema = ServiceProvider.GetRequiredService<PersonSchema>();
     }
 
-#if NET8_0_OR_GREATER
     public async ValueTask DisposeAsync()
-#else
-        public async Task DisposeAsync()
-#endif
     {
         if (!IsDisposing)
         {
@@ -156,20 +143,31 @@ public sealed class TestFixture
         return json;
     }
 
-    public void SetupDatabaseConnection()
+    private async Task SetupDatabaseConnectionAsync(CancellationToken cancellationToken)
     {
-        ConnectionString = _oracleContainer?.GetConnectionString();
+        var container = _oracleContainer!;
+        ConnectionString = container.GetConnectionString();
 
-        var upgrader = DeployChanges.To
-            .OracleDatabaseWithDefaultDelimiter(ConnectionString)
-            .WithScriptsEmbeddedInAssembly(typeof(Person).GetTypeInfo().Assembly)
-            .LogToConsole()
-            .Build();
-
-        var upgradeResult = upgrader.PerformUpgrade();
-        if (!upgradeResult.Successful)
+        // The container is new for this fixture, so the setup scripts only need to run once, in order.
+        foreach (var scriptName in new[] { "Sql.1-Create.sql", "Sql.2-Data.sql" })
         {
-            throw new InvalidOperationException("The database upgrade did not succeed for unit testing.", upgradeResult.Error);
+            using var stream = typeof(TestFixture).Assembly.GetManifestResourceStream(typeof(TestFixture), scriptName)
+                ?? throw new InvalidOperationException($"Missing embedded SQL script: {scriptName}");
+            using var reader = new StreamReader(stream);
+#if NET8_0_OR_GREATER
+            var script = await reader.ReadToEndAsync(cancellationToken);
+#else
+            var script = await reader.ReadToEndAsync();
+#endif
+
+            // SQL*Plus otherwise continues after SQL errors and can return success.
+            var result = await container.ExecScriptAsync(
+                "WHENEVER SQLERROR EXIT FAILURE\nWHENEVER OSERROR EXIT FAILURE\nSET DEFINE OFF\n" + script + "\nEXIT SUCCESS COMMIT\n",
+                cancellationToken);
+            if (result.ExitCode != 0)
+            {
+                throw new InvalidOperationException($"Oracle setup script '{scriptName}' failed: {result.Stdout}{result.Stderr}");
+            }
         }
     }
 

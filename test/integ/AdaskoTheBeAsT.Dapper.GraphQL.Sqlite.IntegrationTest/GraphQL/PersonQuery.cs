@@ -202,7 +202,7 @@ public class PersonQuery :
         return last.HasValue && await _personRepository.GetHasPreviousPageAsync(last, beforeCursor, cancellationToken);
 #endif
 #if NET462_OR_GREATER
-            return await Task.Run(() => false).ConfigureAwait(false);
+            return await Task.Run(() => false, cancellationToken).ConfigureAwait(false);
 #endif
     }
 #pragma warning restore S2325 // Methods and properties that don't access instance data should be static
@@ -227,11 +227,10 @@ public class PersonQuery :
 #pragma warning restore S1172 // Unused method parameters should be removed
     {
 #if NET6_0_OR_GREATER
-        return first.HasValue ? _personRepository.GetPeopleAsync(first, afterCursor, cancellationToken) :
-            _personRepository.GetPeopleReversedAsync(last, beforeCursor, cancellationToken);
-#endif
-
-#if NET462_OR_GREATER
+        return first.HasValue
+            ? _personRepository.GetPeopleAsync(first, afterCursor, cancellationToken)
+            : _personRepository.GetPeopleReversedAsync(last, beforeCursor, cancellationToken);
+#else
         return _personRepository.GetPeopleAsync(first, afterCursor, cancellationToken);
 #endif
     }

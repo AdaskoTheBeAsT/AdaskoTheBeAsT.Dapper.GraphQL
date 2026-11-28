@@ -127,13 +127,13 @@ public class PersonQuery :
 #if NET6_0_OR_GREATER
         var afterCursor = Cursor.FromCursor<DateOnly?>(context.After);
 #else
-            var afterCursor = Cursor.FromCursor<DateTime?>(context.After);
+        var afterCursor = Cursor.FromCursor<DateTime?>(context.After);
 #endif
         var last = context.Last;
 #if NET6_0_OR_GREATER
         var beforeCursor = Cursor.FromCursor<DateOnly?>(context.Before);
 #else
-            var beforeCursor = Cursor.FromCursor<DateTime?>(context.Before);
+        var beforeCursor = Cursor.FromCursor<DateTime?>(context.Before);
 #endif
         var cancellationToken = context.CancellationToken;
 
@@ -179,7 +179,7 @@ public class PersonQuery :
 #if NET6_0_OR_GREATER
         DateOnly? afterCursor,
 #else
-            DateTime? afterCursor,
+        DateTime? afterCursor,
 #endif
         CancellationToken cancellationToken)
     {
@@ -194,7 +194,7 @@ public class PersonQuery :
 #if NET6_0_OR_GREATER
         DateOnly? beforeCursor,
 #else
-            DateTime? beforeCursor,
+        DateTime? beforeCursor,
 #endif
         CancellationToken cancellationToken)
     {
@@ -202,7 +202,7 @@ public class PersonQuery :
         return last.HasValue && await _personRepository.GetHasPreviousPageAsync(last, beforeCursor, cancellationToken);
 #endif
 #if NET462_OR_GREATER
-            return await Task.Run(() => false).ConfigureAwait(false);
+            return await Task.Run(() => false, cancellationToken).ConfigureAwait(false);
 #endif
     }
 #pragma warning restore S2325 // Methods and properties that don't access instance data should be static
@@ -215,24 +215,23 @@ public class PersonQuery :
 #if NET6_0_OR_GREATER
         DateOnly? afterCursor,
 #else
-           DateTime? afterCursor,
+        DateTime? afterCursor,
 #endif
         int? last,
 #if NET6_0_OR_GREATER
         DateOnly? beforeCursor,
 #else
-           DateTime? beforeCursor,
+        DateTime? beforeCursor,
 #endif
         CancellationToken cancellationToken)
 #pragma warning restore S1172 // Unused method parameters should be removed
     {
 #if NET6_0_OR_GREATER
-        return first.HasValue ? _personRepository.GetPeopleAsync(first, afterCursor, cancellationToken) :
-            _personRepository.GetPeopleReversedAsync(last, beforeCursor, cancellationToken);
-#endif
-
-#if NET462_OR_GREATER
-            return _personRepository.GetPeopleAsync(first, afterCursor, cancellationToken);
+        return first.HasValue
+            ? _personRepository.GetPeopleAsync(first, afterCursor, cancellationToken)
+            : _personRepository.GetPeopleReversedAsync(last, beforeCursor, cancellationToken);
+#else
+        return _personRepository.GetPeopleAsync(first, afterCursor, cancellationToken);
 #endif
     }
 }

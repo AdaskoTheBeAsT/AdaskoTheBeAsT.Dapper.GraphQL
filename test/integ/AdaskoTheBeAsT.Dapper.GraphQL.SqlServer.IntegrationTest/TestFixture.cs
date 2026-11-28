@@ -61,11 +61,7 @@ public sealed class TestFixture
         return JToken.DeepEquals(JObject.Parse(expectedJson), JObject.Parse(actualJson));
     }
 
-#if NET8_0_OR_GREATER
     public async ValueTask InitializeAsync()
-#else
-    public async Task InitializeAsync()
-#endif
     {
         _msSqlContainer
             = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2025-latest")
@@ -81,11 +77,7 @@ public sealed class TestFixture
                 .WithPassword("TestPass123!")
                 .Build();
 
-#if NET8_0_OR_GREATER
-        await _msSqlContainer!.StartAsync(Xunit.TestContext.Current.CancellationToken);
-#else
-        await _msSqlContainer!.StartAsync();
-#endif
+        await _msSqlContainer.StartAsync(TestContext.Current.CancellationToken);
 
 #if NET6_0_OR_GREATER
         global::Dapper.SqlMapper.AddTypeHandler(new DateOnlyTypeHandler());
@@ -102,11 +94,7 @@ public sealed class TestFixture
         Schema = ServiceProvider.GetRequiredService<PersonSchema>();
     }
 
-#if NET8_0_OR_GREATER
     public async ValueTask DisposeAsync()
-#else
-    public async Task DisposeAsync()
-#endif
     {
         if (!IsDisposing)
         {
