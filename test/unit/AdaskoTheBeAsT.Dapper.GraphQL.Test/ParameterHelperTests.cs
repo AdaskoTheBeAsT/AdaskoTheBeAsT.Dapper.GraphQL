@@ -71,6 +71,27 @@ public class ParameterHelperTests
         result.Should().ContainKey(nameof(EntityWithArray.Id));
     }
 
+    [Fact(DisplayName = "GetSetFlatProperties includes non-enumerable reference type properties")]
+    public void IncludesNonEnumerableReferenceProperties()
+    {
+        var nested = new NestedValue { Label = "inner" };
+        var box = new ValueBox<int> { Content = 99 };
+        var input = new EntityWithReferenceProperty
+        {
+            Id = 1,
+            Nested = nested,
+            Box = box,
+            EnumerableItems = ["x"],
+        };
+
+        var result = ParameterHelper.GetSetFlatProperties(input).ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal);
+
+        result.Should().ContainKey(nameof(EntityWithReferenceProperty.Id));
+        result.Should().ContainKey(nameof(EntityWithReferenceProperty.Nested)).WhoseValue.Should().BeSameAs(nested);
+        result.Should().ContainKey(nameof(EntityWithReferenceProperty.Box)).WhoseValue.Should().BeSameAs(box);
+        result.Should().NotContainKey(nameof(EntityWithReferenceProperty.EnumerableItems));
+    }
+
     [Fact(DisplayName = "GetSetFlatProperties caches reflection metadata across invocations")]
     public void CachesReflectionMetadata()
     {
@@ -104,5 +125,26 @@ public class ParameterHelperTests
         public int Id { get; set; }
 
         public int[]? Values { get; set; }
+    }
+
+    public class NestedValue
+    {
+        public string? Label { get; set; }
+    }
+
+    public class ValueBox<T>
+    {
+        public T? Content { get; set; }
+    }
+
+    public class EntityWithReferenceProperty
+    {
+        public int Id { get; set; }
+
+        public NestedValue? Nested { get; set; }
+
+        public ValueBox<int>? Box { get; set; }
+
+        public IEnumerable<string>? EnumerableItems { get; set; }
     }
 }

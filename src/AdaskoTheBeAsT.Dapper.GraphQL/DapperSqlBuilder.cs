@@ -48,7 +48,7 @@ public class DapperSqlBuilder : global::Dapper.SqlBuilder
         _hasOffset = true;
         return (DapperSqlBuilder)AddClause(
             "offset",
-            $"{rowsToSkip.ToString(CultureInfo.InvariantCulture)}",
+            rowsToSkip.ToString(CultureInfo.InvariantCulture),
             parameters: null,
             " + ",
             "OFFSET ",
@@ -96,7 +96,7 @@ public class DapperSqlBuilder : global::Dapper.SqlBuilder
 
         return (DapperSqlBuilder)AddClause(
             "fetch",
-            $"{rowsToReturn.ToString(CultureInfo.InvariantCulture)}",
+            rowsToReturn.ToString(CultureInfo.InvariantCulture),
             parameters: null,
             " + ",
             "FETCH FIRST ",

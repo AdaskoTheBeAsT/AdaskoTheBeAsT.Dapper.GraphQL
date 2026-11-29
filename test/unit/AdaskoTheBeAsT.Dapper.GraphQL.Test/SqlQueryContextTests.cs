@@ -1,5 +1,9 @@
+using System.Linq;
+using System.Threading.Tasks;
 using AdaskoTheBeAsT.Dapper.GraphQL.Contexts;
+using AdaskoTheBeAsT.Dapper.GraphQL.TestHelpers;
 using AwesomeAssertions;
+using GraphQLParser.AST;
 using Xunit;
 
 namespace AdaskoTheBeAsT.Dapper.GraphQL.Test;
@@ -114,6 +118,29 @@ public class SqlQueryContextTests
         result.Should().BeSameAs(context);
     }
 
+    [Fact(DisplayName = "Fetch without Offset automatically inserts OFFSET 0 ROWS")]
+    public void FetchWithoutOffsetAddsDefaultOffset()
+    {
+        var builder = new DapperSqlBuilder();
+        var template = builder.AddTemplate("SELECT 1 /**offset**/ /**fetch**/");
+
+        builder.Fetch(10);
+
+        template.RawSql.Should().Contain("OFFSET 0 ROWS");
+        template.RawSql.Should().Contain("FETCH FIRST 10 ROWS ONLY");
+    }
+
+    [Fact(DisplayName = "SqlQueryContext Fetch without Offset returns context with default offset")]
+    public void SqlQueryContextFetchWithoutOffsetAddsDefaultOffset()
+    {
+        var context = new SqlQueryContext("Person p");
+
+        var result = context.Select("p.Id").OrderBy("p.Id").Fetch(5);
+
+        result.Should().BeSameAs(context);
+        context.ToString().Should().Contain("OFFSET 0 ROWS");
+    }
+
     [Fact(DisplayName = "SplitOn<T> adds entity type and column for multi-mapping")]
     public void SplitOnGenericAddsTypeAndColumn()
     {
@@ -140,12 +167,38 @@ public class SqlQueryContextTests
     [Fact(DisplayName = "InnerJoin clears single-table type list when no SplitOn was used")]
     public void InnerJoinClearsSingleTableTypes()
     {
-        var context = new SqlQueryContext("Person p");
+        var context = SqlBuilder.From<PersonEntity>("p");
         context.Select("p.Id");
 
         context.InnerJoin("Email e ON e.PersonId = p.Id");
 
         context.GetSplitOnTypes().Should().BeEmpty();
+    }
+
+    [Fact(DisplayName = "Execute maps query results synchronously with default and explicit options")]
+    public void ExecuteMapsQueryResults()
+    {
+        var selectionSet = new GraphQLField(new GraphQLName("person"));
+        using var connection = new FakeScalarDbConnection(scalarResult: 42, columnName: nameof(PersonEntity.Id));
+        var context = SqlBuilder.From<PersonEntity>("p").Select("p.Id");
+
+        var results = context.Execute<PersonEntity>(connection, selectionSet).ToList();
+
+        results.Should().ContainSingle().Which.Id.Should().Be(42);
+    }
+
+    [Fact(DisplayName = "ExecuteAsync maps query results asynchronously with default options")]
+    public async Task ExecuteAsyncMapsQueryResultsAsync()
+    {
+        var selectionSet = new GraphQLField(new GraphQLName("person"));
+        using var connection = new FakeScalarDbConnection(scalarResult: 77, columnName: nameof(PersonEntity.Id));
+        var context = SqlBuilder.From<PersonEntity>("p")
+            .Select("p.Id")
+            .SplitOn<PersonEntity>(nameof(PersonEntity.Id));
+
+        var results = (await context.ExecuteAsync<PersonEntity>(connection, selectionSet)).ToList();
+
+        results.Should().ContainSingle().Which.Id.Should().Be(77);
     }
 
     public class PersonEntity

@@ -10,6 +10,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\Shared\FakeScalarDbConnection.cs" Link="Shared\FakeScalarDbConnection.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\..\src\AdaskoTheBeAsT.Dapper.GraphQL.SqlServer\AdaskoTheBeAsT.Dapper.GraphQL.SqlServer.csproj" />
   </ItemGroup>
 

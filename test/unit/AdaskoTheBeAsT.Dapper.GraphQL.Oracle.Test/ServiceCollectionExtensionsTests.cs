@@ -37,4 +37,14 @@ public class ServiceCollectionExtensionsTests
 
         called.Should().BeTrue();
     }
+
+    [Fact(DisplayName = "AddDapperGraphQlOracle handles null setup callback")]
+    public void AddDapperGraphQlOracleHandlesNullSetup()
+    {
+        var services = new ServiceCollection();
+
+        var result = services.AddDapperGraphQlOracle(null!);
+
+        result.Should().BeSameAs(services);
+    }
 }

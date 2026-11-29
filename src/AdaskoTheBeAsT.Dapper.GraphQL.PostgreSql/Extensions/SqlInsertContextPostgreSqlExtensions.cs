@@ -15,14 +15,12 @@ public static class SqlInsertContextPostgreSqlExtensions
     public static TIdentityType ExecuteWithPostgreSqlIdentity<TEntityType, TIdentityType>(this SqlInsertContext<TEntityType> context, IDbConnection dbConnection, Expression<Func<TEntityType, TIdentityType>> identityNameSelector)
         where TEntityType : class
     {
-        if (identityNameSelector.Body.NodeType != ExpressionType.MemberAccess)
+        if (identityNameSelector.Body is not MemberExpression memberExpression)
         {
             throw new NotSupportedException("Cannot execute a PostgreSQL identity with an expression of type " + identityNameSelector.Body.NodeType);
         }
 
-        var memberExpression = identityNameSelector.Body as MemberExpression;
-
-        var sb = BuildPostgreSqlIdentityQuery(context, memberExpression?.Member.Name.ToLower(CultureInfo.InvariantCulture));
+        var sb = BuildPostgreSqlIdentityQuery(context, memberExpression.Member.Name);
 
         return dbConnection
             .Query<TIdentityType>(sb.ToString(), context.Parameters)
@@ -32,20 +30,18 @@ public static class SqlInsertContextPostgreSqlExtensions
     public static async Task<TIdentityType> ExecuteWithPostgreSqlIdentityAsync<TEntityType, TIdentityType>(this SqlInsertContext<TEntityType> context, IDbConnection dbConnection, Expression<Func<TEntityType, TIdentityType>> identityNameSelector)
         where TEntityType : class
     {
-        if (identityNameSelector.Body.NodeType != ExpressionType.MemberAccess)
+        if (identityNameSelector.Body is not MemberExpression memberExpression)
         {
             throw new NotSupportedException("Cannot execute a PostgreSQL identity with an expression of type " + identityNameSelector.Body.NodeType);
         }
 
-        var memberExpression = identityNameSelector.Body as MemberExpression;
-
-        var sb = BuildPostgreSqlIdentityQuery(context, memberExpression?.Member.Name.ToLower(CultureInfo.InvariantCulture));
+        var sb = BuildPostgreSqlIdentityQuery(context, memberExpression.Member.Name);
 
         var result = await dbConnection.QueryAsync<TIdentityType>(sb.ToString(), context.Parameters).ConfigureAwait(false);
         return result.Single();
     }
 
-    private static StringBuilder BuildPostgreSqlIdentityQuery(SqlInsertContext context, string? idName)
+    private static StringBuilder BuildPostgreSqlIdentityQuery(SqlInsertContext context, string idName)
     {
         var sb = new StringBuilder();
         sb.Append(context)
@@ -53,7 +49,7 @@ public static class SqlInsertContextPostgreSqlExtensions
             .Append("SELECT currval(pg_get_serial_sequence('")
             .Append(context.Table.ToLower(CultureInfo.InvariantCulture))
             .Append("', '")
-            .Append(idName?.ToLower(CultureInfo.InvariantCulture))
+            .Append(idName.ToLower(CultureInfo.InvariantCulture))
             .AppendLine("'));");
         return sb;
     }
