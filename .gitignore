@@ -260,3 +260,10 @@ paket-files/
 __pycache__/
 *.pyc
 .sarif/
+
+# Code coverage output
+*.coverage
+*.coveragexml
+coverage.xml
+coverage-report/
+coverage-intermediate/
