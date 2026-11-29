@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using GraphQLParser.AST;
 
 namespace AdaskoTheBeAsT.Dapper.GraphQL.Oracle.IntegrationTest.QueryBuilders;
@@ -55,6 +54,6 @@ public static class QueryBuilderHelper
             IsConnection(field.SelectionSet, fields);
         });
 
-        return fields.Any();
+        return fields.Count > 0;
     }
 }

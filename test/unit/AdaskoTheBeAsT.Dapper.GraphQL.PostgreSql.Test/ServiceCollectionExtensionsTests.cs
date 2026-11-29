@@ -37,4 +37,14 @@ public class ServiceCollectionExtensionsTests
 
         called.Should().BeTrue();
     }
+
+    [Fact(DisplayName = "AddDapperGraphQlPostgreSql handles null setup callback")]
+    public void AddDapperGraphQlPostgreSqlHandlesNullSetup()
+    {
+        var services = new ServiceCollection();
+
+        var result = services.AddDapperGraphQlPostgreSql(null!);
+
+        result.Should().BeSameAs(services);
+    }
 }

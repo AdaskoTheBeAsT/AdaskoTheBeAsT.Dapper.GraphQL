@@ -37,4 +37,14 @@ public class ServiceCollectionExtensionsTests
 
         called.Should().BeTrue();
     }
+
+    [Fact(DisplayName = "AddDapperGraphQlSqlite handles null setup callback")]
+    public void AddDapperGraphQlSqliteHandlesNullSetup()
+    {
+        var services = new ServiceCollection();
+
+        var result = services.AddDapperGraphQlSqlite(null!);
+
+        result.Should().BeSameAs(services);
+    }
 }

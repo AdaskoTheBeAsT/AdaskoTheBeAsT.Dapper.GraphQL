@@ -37,4 +37,14 @@ public class ServiceCollectionExtensionsTests
 
         called.Should().BeTrue();
     }
+
+    [Fact(DisplayName = "AddDapperGraphQlMySql handles null setup callback")]
+    public void AddDapperGraphQlMySqlHandlesNullSetup()
+    {
+        var services = new ServiceCollection();
+
+        var result = services.AddDapperGraphQlMySql(null!);
+
+        result.Should().BeSameAs(services);
+    }
 }

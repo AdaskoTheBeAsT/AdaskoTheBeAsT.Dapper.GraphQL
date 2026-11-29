@@ -1,4 +1,8 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using AdaskoTheBeAsT.Dapper.GraphQL.Contexts;
+using AdaskoTheBeAsT.Dapper.GraphQL.TestHelpers;
 using AwesomeAssertions;
 using Xunit;
 
@@ -6,6 +10,67 @@ namespace AdaskoTheBeAsT.Dapper.GraphQL.Test;
 
 public class SqlUpdateContextTests
 {
+    [Fact(DisplayName = "Constructor accepts key-value pair enumerable parameters")]
+    public void ConstructorAcceptsKeyValuePairParameters()
+    {
+        var parameters = new Dictionary<string, object>(StringComparer.Ordinal)
+        {
+            ["FirstName"] = "Douglas",
+            ["LastName"] = "Day",
+        };
+
+        var context = new SqlUpdateContext("Person", parameters);
+
+        var sql = context.ToString();
+        sql.Should().Contain("FirstName = @FirstName");
+        sql.Should().Contain("LastName = @LastName");
+    }
+
+    [Fact(DisplayName = "Constructor accepts null parameters")]
+    public void ConstructorAcceptsNullParameters()
+    {
+        var context = new SqlUpdateContext("Person");
+
+        context.Table.Should().Be("Person");
+        context.ToString().Should().StartWith("UPDATE Person SET ");
+    }
+
+    [Fact(DisplayName = "Execute runs update SQL using connection prefix and options")]
+    public void ExecuteRunsUpdateStatement()
+    {
+        using var inner = new FakeScalarDbConnection(scalarResult: 1, nonQueryResult: 3);
+        using var connection = inner.WithDapperGraphQlOptions(new SqlBuilderOptions { ParameterPrefix = ":" });
+        var context = new SqlUpdateContext("Person", new { FirstName = "Douglas" });
+        context.Where("Id = :id", new { id = 42 });
+
+        var rows = context.Execute(connection, options: new SqlMapperOptions { CommandTimeout = 30 });
+
+        rows.Should().Be(3);
+        inner.LastCommandText.Should().Contain("UPDATE Person SET FirstName = :FirstName");
+        inner.LastCommandTimeout.Should().Be(30);
+
+        using var plain = new FakeScalarDbConnection(scalarResult: 1, nonQueryResult: 1);
+        context.Execute(plain).Should().Be(1);
+        plain.LastCommandText.Should().Contain("UPDATE Person SET FirstName = @FirstName");
+    }
+
+    [Fact(DisplayName = "ExecuteAsync runs update SQL using default and explicit options")]
+    public async Task ExecuteAsyncRunsUpdateStatementAsync()
+    {
+        using var connection = new FakeScalarDbConnection(scalarResult: 1, nonQueryResult: 2);
+        var context = new SqlUpdateContext("Person", new { FirstName = "Douglas" });
+        context.Where("Id = @id", new { id = 42 });
+
+        var rows = await context.ExecuteAsync(connection);
+
+        rows.Should().Be(2);
+        connection.LastCommandText.Should().Contain("UPDATE Person SET FirstName = @FirstName");
+
+        var rowsWithOptions = await context.ExecuteAsync(connection, options: new SqlMapperOptions { CommandTimeout = 25 });
+        rowsWithOptions.Should().Be(2);
+        connection.LastCommandTimeout.Should().Be(25);
+    }
+
     [Fact(DisplayName = "Where passes parameters to SQL builder template")]
     public void WhereShouldIncludeParametersInGeneratedSql()
     {

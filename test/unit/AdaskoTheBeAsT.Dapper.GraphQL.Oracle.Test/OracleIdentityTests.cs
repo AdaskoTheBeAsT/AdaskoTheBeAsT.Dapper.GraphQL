@@ -2,6 +2,7 @@ using System;
 using System.Data;
 using System.Threading.Tasks;
 using AdaskoTheBeAsT.Dapper.GraphQL.Oracle.Extensions;
+using AdaskoTheBeAsT.Dapper.GraphQL.TestHelpers;
 using AwesomeAssertions;
 using Moq;
 using Xunit;
@@ -28,6 +29,28 @@ public class OracleIdentityTests
         Func<Task<int>> act = () => OracleIdentity.NextIdentityAsync<Entity, int>(connection, e => e.Id + 1);
 
         return act.Should().ThrowAsync<NotSupportedException>();
+    }
+
+    [Fact(DisplayName = "NextIdentity queries NEXTVAL for entity sequence")]
+    public void NextIdentityReturnsNextValue()
+    {
+        using var connection = new FakeScalarDbConnection(scalarResult: 15);
+
+        var id = OracleIdentity.NextIdentity<Entity, int>(connection, e => e.Id);
+
+        id.Should().Be(15);
+        connection.LastCommandText.Should().Be("SELECT ENTITY_ID_SEQ.NEXTVAL FROM DUAL");
+    }
+
+    [Fact(DisplayName = "NextIdentityAsync queries NEXTVAL for entity sequence")]
+    public async Task NextIdentityAsyncReturnsNextValueAsync()
+    {
+        using var connection = new FakeScalarDbConnection(scalarResult: 16);
+
+        var id = await OracleIdentity.NextIdentityAsync<Entity, int>(connection, e => e.Id);
+
+        id.Should().Be(16);
+        connection.LastCommandText.Should().Be("SELECT ENTITY_ID_SEQ.NEXTVAL FROM DUAL");
     }
 
     public class Entity

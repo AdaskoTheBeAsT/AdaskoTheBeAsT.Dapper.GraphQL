@@ -69,30 +69,8 @@ public static class ParameterHelper
             return true;
         }
 
-        return !IsExcludedEnumerableType(property.PropertyType);
-    }
-
-    private static bool IsExcludedEnumerableType(Type propertyType)
-    {
-        // Filter out IEnumerable types (but not strings, which are handled above)
-        if (typeof(IEnumerable).IsAssignableFrom(propertyType))
-        {
-            return true;
-        }
-
-        // Filter out generic collection types
-        if (propertyType.IsConstructedGenericType)
-        {
-            var typeDef = propertyType.GetGenericTypeDefinition();
-            if (typeof(IEnumerable<>).IsAssignableFrom(typeDef) ||
-                typeof(ICollection<>).IsAssignableFrom(typeDef) ||
-                typeof(IList<>).IsAssignableFrom(typeDef))
-            {
-                return true;
-            }
-        }
-
-        return false;
+        // Filter out IEnumerable types (including generic collections; strings are handled above)
+        return !typeof(IEnumerable).IsAssignableFrom(property.PropertyType);
     }
 
     private static object? GetPropertyValueOrDefault<TType>(PropertyInfo property, TType obj)
