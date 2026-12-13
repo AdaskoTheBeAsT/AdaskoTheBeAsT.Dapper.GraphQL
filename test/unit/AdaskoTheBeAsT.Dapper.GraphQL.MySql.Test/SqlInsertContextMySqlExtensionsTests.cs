@@ -77,9 +77,9 @@ public class SqlInsertContextMySqlExtensionsTests
     {
         var context = new SqlInsertContext("Foo", new { Id = 1 });
 
-        using var intConn = new FakeScalarDbConnection(scalarResult: 5);
-        using var longConn = new FakeScalarDbConnection(scalarResult: 5000000000L);
-        using var ulongConn = new FakeScalarDbConnection(scalarResult: 9000000000UL);
+        await using var intConn = new FakeScalarDbConnection(scalarResult: 5);
+        await using var longConn = new FakeScalarDbConnection(scalarResult: 5000000000L);
+        await using var ulongConn = new FakeScalarDbConnection(scalarResult: 9000000000UL);
 
         (await context.ExecuteWithMySqlIdentityAsync<int>(intConn)).Should().Be(5);
         (await context.ExecuteWithMySqlIdentityAsync<long>(longConn)).Should().Be(5000000000L);

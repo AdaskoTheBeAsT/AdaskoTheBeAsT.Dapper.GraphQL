@@ -12,7 +12,7 @@ public class DeduplicatingEntityMapperTests
     {
         var mapper = new TestDeduplicatingMapper();
 
-        mapper.InvokeDeduplicate(null).Should().BeNull();
+        mapper.InvokeDeduplicate(entity: null).Should().BeNull();
     }
 
     [Fact(DisplayName = "Deduplicate throws InvalidOperationException when PrimaryKey is not defined")]

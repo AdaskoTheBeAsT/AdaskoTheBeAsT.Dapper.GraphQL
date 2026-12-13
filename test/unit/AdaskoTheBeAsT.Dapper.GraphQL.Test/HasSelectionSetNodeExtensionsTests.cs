@@ -12,7 +12,7 @@ public class HasSelectionSetNodeExtensionsTests
     [Fact(DisplayName = "GetSelectedFields returns null for null node")]
     public void GetSelectedFieldsReturnsNullForNullNode()
     {
-        IHasSelectionSetNode? node = null;
+        const IHasSelectionSetNode? node = null;
 
         node.GetSelectedFields().Should().BeNull();
     }

@@ -65,8 +65,8 @@ public class SqlInsertContextSqlServerExtensionsTests
     {
         var context = new SqlInsertContext("Foo", new { Id = 1 });
 
-        using var intConn = new FakeScalarDbConnection(scalarResult: 5);
-        using var longConn = new FakeScalarDbConnection(scalarResult: 5000000000L);
+        await using var intConn = new FakeScalarDbConnection(scalarResult: 5);
+        await using var longConn = new FakeScalarDbConnection(scalarResult: 5000000000L);
 
         (await context.ExecuteWithSqlServerIdentityAsync<int>(intConn)).Should().Be(5);
         (await context.ExecuteWithSqlServerIdentityAsync<long>(longConn)).Should().Be(5000000000L);

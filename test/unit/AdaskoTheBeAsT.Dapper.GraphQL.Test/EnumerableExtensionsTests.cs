@@ -15,7 +15,7 @@ public class EnumerableExtensionsTests
     [Fact(DisplayName = "AggregateAsync throws ArgumentNullException when source is null")]
     public Task AggregateAsyncThrowsWhenSourceIsNullAsync()
     {
-        IEnumerable<int> source = null!;
+        const IEnumerable<int> source = null!;
 
         Func<Task<int>> act = () => source.AggregateAsync(0, (acc, x) => Task.FromResult(acc + x));
 
@@ -25,7 +25,7 @@ public class EnumerableExtensionsTests
     [Fact(DisplayName = "AggregateAsync throws ArgumentNullException when funcAsync is null")]
     public Task AggregateAsyncThrowsWhenFuncIsNullAsync()
     {
-        Func<int, int, Task<int>> funcAsync = null!;
+        const Func<int, int, Task<int>> funcAsync = null!;
 
         Func<Task<int>> act = () => Numbers.AggregateAsync(0, funcAsync);
 

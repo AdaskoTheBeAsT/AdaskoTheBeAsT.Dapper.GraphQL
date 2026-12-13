@@ -55,7 +55,7 @@ public class SqlInsertContextGenericTests
     [Fact(DisplayName = "ExecuteAsync runs single and chained inserts")]
     public async Task ExecuteAsyncRunsSingleAndChainedInsertsAsync()
     {
-        using var connection = new FakeScalarDbConnection(scalarResult: 1, nonQueryResult: 2);
+        await using var connection = new FakeScalarDbConnection(scalarResult: 1, nonQueryResult: 2);
         var chained = SqlBuilder.Insert(new TestEntity { Id = 1, Name = "First" })
             .Insert("AuditLog", new { Event = "Created" });
 

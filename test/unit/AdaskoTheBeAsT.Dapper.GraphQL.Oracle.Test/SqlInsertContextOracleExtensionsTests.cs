@@ -51,7 +51,7 @@ public class SqlInsertContextOracleExtensionsTests
     public async Task ExecuteWithOracleIdentityAsyncReturnsIdentityAsync()
     {
         var context = new SqlInsertContext<Entity>(nameof(Entity), new Entity { Id = 1 });
-        using var connection = new FakeScalarDbConnection(scalarResult: 99);
+        await using var connection = new FakeScalarDbConnection(scalarResult: 99);
 
         var id = await context.ExecuteWithOracleIdentityAsync(connection, e => e.Id);
 

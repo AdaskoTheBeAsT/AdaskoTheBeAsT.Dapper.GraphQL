@@ -25,7 +25,7 @@ public class SqlBuilderTests
         byName.Select("ct.Id").ToString().Should().Contain("FROM CustomTable ct");
         byTypeNoAlias.Select("Id").ToString().Should().Contain("FROM SampleEntity");
         byTypeWithAlias.Select("se.Id").ToString().Should().Contain("FROM SampleEntity se");
-        byTypeWithAlias.GetSplitOnTypes().Should().ContainSingle().Which.Should().Be(typeof(SampleEntity));
+        byTypeWithAlias.GetSplitOnTypes().Should().ContainSingle().Which.Should().Be<SampleEntity>();
     }
 
     [Fact(DisplayName = "Insert overloads create SqlInsertContext with expected table")]

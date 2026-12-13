@@ -26,7 +26,7 @@ public class SqlInsertContextSqliteExtensionsTests
     public async Task ExecuteWithSqliteIdentityAsyncReturnsIdentityAsync()
     {
         var context = new SqlInsertContext("Foo", new { Id = 1 });
-        using var connection = new FakeScalarDbConnection(scalarResult: 22);
+        await using var connection = new FakeScalarDbConnection(scalarResult: 22);
 
         var id = await context.ExecuteWithSqliteIdentityAsync(connection);
 

@@ -45,7 +45,7 @@ public class OracleIdentityTests
     [Fact(DisplayName = "NextIdentityAsync queries NEXTVAL for entity sequence")]
     public async Task NextIdentityAsyncReturnsNextValueAsync()
     {
-        using var connection = new FakeScalarDbConnection(scalarResult: 16);
+        await using var connection = new FakeScalarDbConnection(scalarResult: 16);
 
         var id = await OracleIdentity.NextIdentityAsync<Entity, int>(connection, e => e.Id);
 
