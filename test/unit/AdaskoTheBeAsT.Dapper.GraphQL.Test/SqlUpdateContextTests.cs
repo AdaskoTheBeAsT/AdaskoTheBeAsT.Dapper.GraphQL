@@ -57,7 +57,7 @@ public class SqlUpdateContextTests
     [Fact(DisplayName = "ExecuteAsync runs update SQL using default and explicit options")]
     public async Task ExecuteAsyncRunsUpdateStatementAsync()
     {
-        using var connection = new FakeScalarDbConnection(scalarResult: 1, nonQueryResult: 2);
+        await using var connection = new FakeScalarDbConnection(scalarResult: 1, nonQueryResult: 2);
         var context = new SqlUpdateContext("Person", new { FirstName = "Douglas" });
         context.Where("Id = @id", new { id = 42 });
 

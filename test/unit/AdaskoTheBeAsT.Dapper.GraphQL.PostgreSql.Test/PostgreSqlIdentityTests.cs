@@ -45,7 +45,7 @@ public class PostgreSqlIdentityTests
     [Fact(DisplayName = "NextIdentityAsync queries nextval for entity sequence")]
     public async Task NextIdentityAsyncReturnsNextValueAsync()
     {
-        using var connection = new FakeScalarDbConnection(scalarResult: 8);
+        await using var connection = new FakeScalarDbConnection(scalarResult: 8);
 
         var id = await PostgreSqlIdentity.NextIdentityAsync<Entity, int>(connection, e => e.Id);
 

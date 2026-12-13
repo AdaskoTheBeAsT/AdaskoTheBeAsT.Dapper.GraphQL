@@ -7,21 +7,25 @@ using System.Data.Common;
 using System.Diagnostics.CodeAnalysis;
 #endif
 using System.Globalization;
+#if !NET8_0_OR_GREATER
+using System.Threading.Tasks;
+#endif
 
 namespace AdaskoTheBeAsT.Dapper.GraphQL.TestHelpers;
 
+#if NET8_0_OR_GREATER
 internal sealed class FakeScalarDbConnection : DbConnection
+#else
+internal sealed class FakeScalarDbConnection : DbConnection, IAsyncDisposable
+#endif
 {
-    private readonly object _scalarResult;
-    private readonly int _nonQueryResult;
-    private readonly string _columnName;
     private ConnectionState _state = ConnectionState.Open;
 
     public FakeScalarDbConnection(object scalarResult, int nonQueryResult = 1, string columnName = "Value")
     {
-        _scalarResult = scalarResult;
-        _nonQueryResult = nonQueryResult;
-        _columnName = columnName;
+        ScalarResult = scalarResult;
+        NonQueryResult = nonQueryResult;
+        ColumnName = columnName;
     }
 
 #if NET8_0_OR_GREATER
@@ -43,11 +47,11 @@ internal sealed class FakeScalarDbConnection : DbConnection
 
     public CommandType LastCommandType { get; private set; }
 
-    internal object ScalarResult => _scalarResult;
+    internal object ScalarResult { get; }
 
-    internal int NonQueryResult => _nonQueryResult;
+    internal int NonQueryResult { get; }
 
-    internal string ColumnName => _columnName;
+    internal string ColumnName { get; }
 
     public override void ChangeDatabase(string databaseName)
     {
@@ -55,6 +59,14 @@ internal sealed class FakeScalarDbConnection : DbConnection
 
     public override void Close() => _state = ConnectionState.Closed;
 
+#if !NET8_0_OR_GREATER
+    public ValueTask DisposeAsync()
+    {
+        Dispose();
+        return default;
+    }
+
+#endif
     public override void Open() => _state = ConnectionState.Open;
 
     internal void RecordCommand(string commandText, int commandTimeout, CommandType commandType)

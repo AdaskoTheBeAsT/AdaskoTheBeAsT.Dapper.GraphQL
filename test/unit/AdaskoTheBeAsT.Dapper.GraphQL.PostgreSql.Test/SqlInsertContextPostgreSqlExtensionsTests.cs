@@ -51,7 +51,7 @@ public class SqlInsertContextPostgreSqlExtensionsTests
     public async Task ExecuteWithPostgreSqlIdentityAsyncReturnsIdentityAsync()
     {
         var context = new SqlInsertContext<Entity>(nameof(Entity), new Entity { Id = 1 });
-        using var connection = new FakeScalarDbConnection(scalarResult: 99);
+        await using var connection = new FakeScalarDbConnection(scalarResult: 99);
 
         var id = await context.ExecuteWithPostgreSqlIdentityAsync(connection, e => e.Id);
 

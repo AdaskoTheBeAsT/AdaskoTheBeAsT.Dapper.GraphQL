@@ -52,7 +52,7 @@ public class SqlDeleteContextTests
     [Fact(DisplayName = "ExecuteAsync runs single and chained deletes")]
     public async Task ExecuteAsyncRunsSingleAndChainedDeletesAsync()
     {
-        using var connection = new FakeScalarDbConnection(scalarResult: 1, nonQueryResult: 2);
+        await using var connection = new FakeScalarDbConnection(scalarResult: 1, nonQueryResult: 2);
         var chained = new SqlDeleteContext(nameof(Person), new { Id = 1 }).Delete("Email", new { PersonId = 1 });
 
         var count = await chained.ExecuteAsync(connection);

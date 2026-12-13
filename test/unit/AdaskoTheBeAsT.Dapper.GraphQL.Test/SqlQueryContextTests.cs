@@ -191,7 +191,7 @@ public class SqlQueryContextTests
     public async Task ExecuteAsyncMapsQueryResultsAsync()
     {
         var selectionSet = new GraphQLField(new GraphQLName("person"));
-        using var connection = new FakeScalarDbConnection(scalarResult: 77, columnName: nameof(PersonEntity.Id));
+        await using var connection = new FakeScalarDbConnection(scalarResult: 77, columnName: nameof(PersonEntity.Id));
         var context = SqlBuilder.From<PersonEntity>("p")
             .Select("p.Id")
             .SplitOn<PersonEntity>(nameof(PersonEntity.Id));

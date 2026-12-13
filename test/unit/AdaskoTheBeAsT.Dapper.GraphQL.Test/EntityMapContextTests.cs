@@ -165,8 +165,8 @@ public class EntityMapContextTests
     public void NextThrowsOnNullParameters()
     {
         using var context = new EntityMapContext();
-        IEnumerable<string> nullFields = null!;
-        Func<IDictionary<GraphQLName, GraphQLField>?, IHasSelectionSetNode?, IHasSelectionSetNode?> nullSelector = null!;
+        const IEnumerable<string> nullFields = null!;
+        const Func<IDictionary<GraphQLName, GraphQLField>?, IHasSelectionSetNode?, IHasSelectionSetNode?> nullSelector = null!;
 
         var actFields = () => context.Next<EmailItem>(nullFields, (_, s) => s);
         var actSelector = () => context.Next<EmailItem>(AliasFieldNames, nullSelector);
