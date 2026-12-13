@@ -1,5 +1,6 @@
 using System;
 using System.Data;
+using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
@@ -8,7 +9,6 @@ using AdaskoTheBeAsT.Dapper.GraphQL.SqlServer.IntegrationTest.Models;
 using AdaskoTheBeAsT.Dapper.GraphQL.SqlServer.IntegrationTest.QueryBuilders;
 using AdaskoTheBeAsT.Dapper.GraphQL.SqlServer.IntegrationTest.Repositories;
 using DbUp;
-using DotNet.Testcontainers.Builders;
 using GraphQL;
 using GraphQL.Execution;
 using GraphQL.NewtonsoftJson;
@@ -17,7 +17,6 @@ using GraphQLParser.AST;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json.Linq;
-using Testcontainers.MsSql;
 using Xunit;
 using PhoneType = AdaskoTheBeAsT.Dapper.GraphQL.SqlServer.IntegrationTest.GraphQL.PhoneType;
 
@@ -27,9 +26,20 @@ public sealed class TestFixture
     : IAsyncLifetime,
         IDisposable
 {
+    private readonly SqlServerContainerFixture _containerFixture;
+    private readonly string _databaseName;
     private DocumentExecuter? _documentExecuter;
 
-    private MsSqlContainer? _msSqlContainer;
+    public TestFixture(SqlServerContainerFixture containerFixture)
+    {
+#if NET8_0_OR_GREATER
+        ArgumentNullException.ThrowIfNull(containerFixture);
+        _containerFixture = containerFixture;
+#else
+        _containerFixture = containerFixture ?? throw new ArgumentNullException(nameof(containerFixture));
+#endif
+        _databaseName = $"DapperGraphQl_{Guid.NewGuid().ToString("N", CultureInfo.InvariantCulture)}";
+    }
 
     public PersonSchema? Schema { get; set; }
 
@@ -61,24 +71,8 @@ public sealed class TestFixture
         return JToken.DeepEquals(JObject.Parse(expectedJson), JObject.Parse(actualJson));
     }
 
-    public async ValueTask InitializeAsync()
+    public ValueTask InitializeAsync()
     {
-        _msSqlContainer
-            = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2025-latest")
-                .WithEnvironment("ACCEPT_EULA", "Y")
-                .WithExposedPort(1433)
-                .WithWaitStrategy(
-                    Wait.ForUnixContainer()
-                        .UntilCommandIsCompleted(
-                            "/opt/mssql-tools18/bin/sqlcmd",
-                            "-C",
-                            "-Q",
-                            "SELECT 1;"))
-                .WithPassword("TestPass123!")
-                .Build();
-
-        await _msSqlContainer.StartAsync(TestContext.Current.CancellationToken);
-
 #if NET6_0_OR_GREATER
         global::Dapper.SqlMapper.AddTypeHandler(new DateOnlyTypeHandler());
 #endif
@@ -92,6 +86,8 @@ public sealed class TestFixture
         (ServiceProvider as IDisposable)?.Dispose();
         ServiceProvider = serviceCollection.BuildServiceProvider();
         Schema = ServiceProvider.GetRequiredService<PersonSchema>();
+
+        return default;
     }
 
     public async ValueTask DisposeAsync()
@@ -99,12 +95,14 @@ public sealed class TestFixture
         if (!IsDisposing)
         {
             IsDisposing = true;
-            if (_msSqlContainer != null)
+            if (ServiceProvider is IAsyncDisposable asyncDisposable)
             {
-                await _msSqlContainer.DisposeAsync().AsTask();
+                await asyncDisposable.DisposeAsync();
             }
-
-            (ServiceProvider as IDisposable)?.Dispose();
+            else
+            {
+                (ServiceProvider as IDisposable)?.Dispose();
+            }
         }
     }
 
@@ -113,9 +111,6 @@ public sealed class TestFixture
         if (!IsDisposing)
         {
             IsDisposing = true;
-#pragma warning disable VSTHRD002
-            _msSqlContainer?.DisposeAsync().AsTask().GetAwaiter().GetResult();
-#pragma warning restore VSTHRD002
             (ServiceProvider as IDisposable)?.Dispose();
         }
     }
@@ -162,7 +157,11 @@ public sealed class TestFixture
 
     public void SetupDatabaseConnection()
     {
-        ConnectionString = _msSqlContainer?.GetConnectionString();
+        var builder = new SqlConnectionStringBuilder(_containerFixture.ConnectionString)
+        {
+            InitialCatalog = _databaseName,
+        };
+        ConnectionString = builder.ConnectionString;
 
         EnsureDatabase.For.SqlDatabase(ConnectionString);
 
